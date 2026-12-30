@@ -11,7 +11,7 @@ import {
 import "../../design/page/VerifyOtp/index.scss";
 import { AppButton } from "../../component/core/AppButton";
 import { AppTextField } from "../../component/core/AppTextField";
-import { useVerifyOtp } from "../../services/useVerifyOtp";
+import { useVerifyOtp } from "../../services/AuthServices/useVerifyOtp";
 import { isStringArray } from "../../util";
 import { useAppDispatch } from "../../store";
 import { setUserData } from "../../store/features/userStore";

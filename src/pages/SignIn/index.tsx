@@ -11,7 +11,7 @@ import {
 import "../../design/page/sign/index.scss";
 import { AppButton } from "../../component/core/AppButton";
 import { AppTextField } from "../../component/core/AppTextField";
-import { useSignUp } from "../../services/useSignIn";
+import { useSignUp } from "../../services/AuthServices/useSignIn";
 import { isStringArray } from "../../util";
 import { useAppSelector } from "../../store";
 

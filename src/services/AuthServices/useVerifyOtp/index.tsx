@@ -1,7 +1,7 @@
 import { useState } from "react";
-import api from "../../api";
-import { VerifyOtp } from "../../api/webEndpoint";
-import type { InterfaceVerifyOtp } from "../../types/response/interfaceVerifyOtp";
+import api from "../../../api";
+import { VerifyOtp } from "../../../api/webEndpoint";
+import type { InterfaceVerifyOtp } from "../../../types/response/interfaceVerifyOtp";
 
 export const useVerifyOtp = () => {
   const [result, setResult] = useState<InterfaceVerifyOtp | null>();

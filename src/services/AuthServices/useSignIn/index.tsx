@@ -1,7 +1,7 @@
 import { useState } from "react";
-import api from "../../api";
-import { SignIn } from "../../api/webEndpoint";
-import type { SigninInterface } from "../../types/response/SigninInterface";
+import api from "../../../api";
+import { SignIn } from "../../../api/webEndpoint";
+import type { SigninInterface } from "../../../types/response/SigninInterface";
 
 export const useSignUp = () => {
   const [result, setResult] = useState<SigninInterface | null>();
