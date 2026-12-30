@@ -1,0 +1,13 @@
+{
+  "welcome_back": "Welcome back",
+  "signinTitle": "Sign In",
+  "signinTitle_username": "User Name",
+  "signinTitle_password": "Password",
+  "signinTitle_Submit": "Submit",
+  "verify_otp_eyebrow": "Verification",
+  "verify_otp_title": "Verify OTP",
+  "verify_otp_current_user": "Current user: {{username}}",
+  "verify_otp_label": "OTP",
+  "verify_otp_submit": "Submit",
+  "error_something_wrong": "Something went wrong, please try again later"
+}

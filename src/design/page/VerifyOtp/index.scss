@@ -1,0 +1,76 @@
+.verify-otp-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 32px 18px;
+  background:
+    linear-gradient(135deg, rgba(120, 169, 132, 0.2), rgba(214, 108, 64, 0.12)),
+    #f6f8f4;
+}
+
+.verify-otp-panel {
+  width: min(100%, 420px);
+  padding: 34px;
+  border: 1px solid rgba(23, 32, 38, 0.1);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 20px 70px rgba(23, 32, 38, 0.12);
+}
+
+.verify-otp-copy {
+  margin-bottom: 26px;
+
+  h1 {
+    margin: 0 0 10px;
+    color: #172026;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+}
+
+.verify-otp-eyebrow {
+  margin: 0 0 8px;
+  color: #4b7c59;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.verify-otp-user {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #526066;
+  font-size: 15px;
+}
+
+.verify-otp-form {
+  display: grid;
+  gap: 18px;
+
+  .MuiButton-root {
+    min-height: 48px;
+    border-radius: 8px;
+    background-color: #4b7c59;
+    text-transform: none;
+
+    &:hover {
+      background-color: #3d6849;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .verify-otp-page {
+    align-items: start;
+    padding-top: 54px;
+  }
+
+  .verify-otp-panel {
+    padding: 24px;
+  }
+
+  .verify-otp-copy h1 {
+    font-size: 27px;
+  }
+}
