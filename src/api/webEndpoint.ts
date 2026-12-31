@@ -8,4 +8,4 @@ export const VerifyOtp = "auth/verifyotp";
 * Common Api's
 */
 export const GetAllBrokers = "broker";
-export const GetAllCountries = "masterscript/country";
+export const GetAllCountriesUrl = "masterscript/country";

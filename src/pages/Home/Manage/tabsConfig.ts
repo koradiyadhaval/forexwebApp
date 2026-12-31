@@ -6,7 +6,7 @@ import {
   ExchangeIcon,
   SegmentIcon,
 } from "../drawerIcons";
-import Country from "./Country";
+import AppCountry from "./AppCountry";
 import Broker from "./Broker";
 import Exchange from "./Exchange";
 import Segment from "./Segment";
@@ -25,7 +25,7 @@ export const manageTabs: ManageTabConfig[] = [
     id: "country",
     labelKey: "manage_tab_country",
     icon: CountryIcon,
-    component: Country,
+    component: AppCountry,
   },
   {
     id: "broker",

@@ -483,6 +483,59 @@ $dashboard-appbar-height-mobile: 60px;
   flex-wrap: wrap;
 }
 
+.dashboard-manage-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dashboard-loading-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 44px 20px;
+  gap: 12px;
+
+  .MuiCircularProgress-root {
+    color: $dashboard-primary;
+  }
+
+  p {
+    margin: 0;
+    color: $dashboard-muted;
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+.dashboard-table-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.dashboard-action-btn.MuiIconButton-root {
+  border-radius: 6px;
+  color: $dashboard-muted;
+
+  &.is-view:hover {
+    color: $dashboard-primary;
+    background-color: rgba(31, 92, 115, 0.1);
+  }
+
+  &.is-edit:hover {
+    color: $dashboard-secondary;
+    background-color: rgba(75, 124, 89, 0.12);
+  }
+
+  &.is-delete:hover {
+    color: #b42318;
+    background-color: rgba(180, 35, 24, 0.1);
+  }
+}
+
 /* Stats Grid */
 .dashboard-stats-grid {
   display: grid;
@@ -839,6 +892,79 @@ $dashboard-appbar-height-mobile: 60px;
   gap: 10px;
 }
 
+.dashboard-dialog-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px 24px !important;
+}
+
+.dashboard-dialog-title-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  span {
+    font-size: 18px;
+    font-weight: 700;
+    color: $dashboard-ink;
+    line-height: 1.3;
+  }
+
+  small {
+    font-size: 12px;
+    font-weight: 500;
+    color: $dashboard-muted;
+  }
+}
+
+.dashboard-dialog-close-btn.MuiIconButton-root {
+  color: $dashboard-muted;
+  margin-top: -2px;
+
+  &:hover {
+    color: $dashboard-ink;
+    background-color: rgba(23, 32, 38, 0.06);
+  }
+}
+
+.dashboard-dialog-form {
+  display: grid;
+  gap: 18px;
+  padding: 20px 24px !important;
+}
+
+.dashboard-dialog-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid $dashboard-border;
+  border-radius: 10px;
+  background-color: rgba(238, 243, 241, 0.55);
+}
+
+.dashboard-dialog-status-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: $dashboard-ink;
+}
+
+.dashboard-dialog-status-control.MuiFormControlLabel-root {
+  margin: 0;
+  gap: 4px;
+
+  .MuiFormControlLabel-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: $dashboard-muted;
+    min-width: 52px;
+    text-align: right;
+  }
+}
+
 /* Desktop (>= 1440px) */
 @media (min-width: 1440px) {
   .dashboard-main {
@@ -968,6 +1094,11 @@ $dashboard-appbar-height-mobile: 60px;
     .MuiButton-root {
       width: 100%;
     }
+  }
+
+  .dashboard-manage-header-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 
   .dashboard-stats-grid,
