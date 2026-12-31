@@ -420,6 +420,67 @@ $dashboard-appbar-height-mobile: 60px;
 
 .dashboard-panel {
   padding: 24px;
+
+  &.dashboard-manage-panel {
+    padding: 0;
+    overflow: hidden;
+  }
+}
+
+.dashboard-tabs-bar {
+  border-bottom: 1px solid $dashboard-border;
+  background: #f8fbfa;
+  padding: 0 16px;
+}
+
+.dashboard-tabs {
+  min-height: 52px !important;
+
+  .MuiTabs-indicator {
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background-color: $dashboard-primary;
+  }
+}
+
+.dashboard-tab.MuiTab-root {
+  min-height: 52px;
+  padding: 12px 18px;
+  text-transform: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: $dashboard-muted;
+  gap: 8px;
+
+  &.Mui-selected {
+    color: $dashboard-primary;
+  }
+
+  &:hover {
+    color: $dashboard-primary-dark;
+    background: rgba(31, 92, 115, 0.05);
+  }
+}
+
+.dashboard-tabpanel {
+  padding: 24px;
+}
+
+.dashboard-manage-tab-content {
+  display: grid;
+  gap: 20px;
+
+  .dashboard-table-wrap {
+    margin-top: 0;
+  }
+}
+
+.dashboard-manage-tab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 /* Stats Grid */
@@ -886,6 +947,27 @@ $dashboard-appbar-height-mobile: 60px;
 
   .dashboard-panel {
     padding: 18px 16px;
+
+    &.dashboard-manage-panel {
+      padding: 0;
+    }
+  }
+
+  .dashboard-tabs-bar {
+    padding: 0 8px;
+  }
+
+  .dashboard-tabpanel {
+    padding: 18px 16px;
+  }
+
+  .dashboard-manage-tab-header {
+    flex-direction: column;
+    align-items: stretch;
+
+    .MuiButton-root {
+      width: 100%;
+    }
   }
 
   .dashboard-stats-grid,
