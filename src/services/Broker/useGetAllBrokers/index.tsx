@@ -9,18 +9,12 @@ export const useGetAllBrokers = () => {
   const [result, setResult] = useState<interfaceBrokerAllDaum[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const onVerifyCredentials = ({
-    username,
-    password,
-  }: {
-    username: string;
-    password: string;
-  }) => {
+  const onVerifyCredentials = ( ) => {
     try {
       setLoading(true);
-      const data = { username, password };
+   
       api
-        .post(GetAllBrokers, data,{
+        .get(GetAllBrokers, {
           headers:{
             "internal-x-key":X_API_KEY
           }
