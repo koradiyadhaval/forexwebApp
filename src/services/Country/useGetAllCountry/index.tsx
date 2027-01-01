@@ -1,40 +1,61 @@
-import { useCallback, useState } from "react";
-import useAxiosAuth from "../../../hooks/useAxiosAuth";
+import { useCallback, useEffect, useState } from "react";
 import { GetAllCountriesUrl } from "../../../api/webEndpoint";
 import { X_API_KEY } from "../../../util/constant";
-import type { interfaceCountryAll, interfaceCountryAllDaum } from "../../../types/response/Country/interfaceCountryAll";
+import type { interfaceCountryAll } from "../../../types/response/Country/interfaceCountryAll";
 import api from "../../../api";
+import { useAppDispatch } from "../../../store";
+import { setCountryData } from "../../../store/features/CommonData";
+import useAxiosAuth from "../../../hooks/useAxiosAuth";
 export const useGetAllCountry = () => {
   // const api = useAxiosAuth();
-  const [result, setResult] = useState<interfaceCountryAllDaum []>([]);
+  const [result, setResult] = useState<interfaceCountryAll | null>();
   const [error, setError] = useState<string | string[] | null>(null);
   const [loading, setLoading] = useState(false);
+
+
+    const dispatch = useAppDispatch();
+
+    useEffect(() => {
+      if (result?.data?.length && result?.data?.length > 0) {
+        dispatch(setCountryData(result?.data));
+      } else {
+        dispatch(setCountryData([]));
+      }
+    }, [result]);
+
+    
 
   const getAllCountries = useCallback(() => {
     setLoading(true);
     setError(null);
 
+
     api
-      .get (GetAllCountriesUrl,{
+      .get(GetAllCountriesUrl, {
         headers: {
           "internal-x-key": X_API_KEY,
         }
       })
       .then((response) => {
-        const result=response?.data as interfaceCountryAll;
-        if(result?.status===false){
-          setError(result?.message ?? "error_something_wrong");
-        }else if(result?.status===true && result?.data?.length && result?.data?.length>0){
-          setResult(result?.data ?? []);
-        }
-        
+        const data = response?.data as interfaceCountryAll;
+        setResult(data);
+
       })
       .catch((err) => {
+        setResult(null);
+    
+        const result = err.response.data as interfaceCountryAll;
         if (err?.response?.data) {
           setResult(err.response.data);
+
+        }
+
+        if (result.message) {
+          setError(result.message);
+        } else if (result.error) {
+          setError(result.error);
         } else {
-          setResult([]);
-          setError(err?.message ?? "error_something_wrong");
+          setError("error_something_wrong");
         }
       })
       .finally(() => {
@@ -42,5 +63,5 @@ export const useGetAllCountry = () => {
       });
   }, [api]);
 
-  return { getAllCountries, loading, result, error };
+  return { getAllCountries, loading, result, CountryError:error,setCountryError:setError };
 };

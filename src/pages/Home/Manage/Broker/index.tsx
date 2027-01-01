@@ -55,9 +55,9 @@ function Broker() {
   }, [error, t]);
 
   const visibleBrokers = useMemo(() => {
-    if (!trimmedQuery) return result;
+    if (!trimmedQuery) return result?.data ?? [];
     const lowered = trimmedQuery.toLowerCase();
-    return result.filter(
+    return result?.data?.filter(
       (broker) =>
         broker.name?.toLowerCase().includes(lowered) ||
         broker.fullname?.toLowerCase().includes(lowered) ||
@@ -163,7 +163,7 @@ function Broker() {
                   </div>
                 </TableCell>
               </TableRow>
-            ) : visibleBrokers.length > 0 ? (
+            ) :visibleBrokers && visibleBrokers.length > 0 ? (
               visibleBrokers.map((broker) => (
                 <TableRow key={broker.id} hover>
                   <TableCell>{broker.id}</TableCell>

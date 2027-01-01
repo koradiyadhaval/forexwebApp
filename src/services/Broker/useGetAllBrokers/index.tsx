@@ -1,67 +1,59 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../../../api";
 import { GetAllBrokers } from "../../../api/webEndpoint";
 import { X_API_KEY } from "../../../util/constant";
 import type {
   interfaceBrokerAll,
-  interfaceBrokerAllDaum,
+
 } from "../../../types/response/broker/interfaceBrokerAll";
+import { useAppDispatch } from "../../../store";
+import { setBrokerData } from "../../../store/features/CommonData";
 
 export const useGetAllBrokers = () => {
-  const [result, setResult] = useState<interfaceBrokerAllDaum[]>([]);
+  const [result, setResult] = useState<interfaceBrokerAll | null>(null);
   const [error, setError] = useState<string | string[] | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    if (result?.data?.length && result?.data?.length > 0) {
+      dispatch(setBrokerData(result?.data));
+    } else {
+      dispatch(setBrokerData([]));
+    }
+  }, [result]);
+
 
   const getAllBrokers = useCallback(() => {
     setLoading(true);
     setError(null);
 
     api
-      .get(GetAllBrokers,{
+      .get(GetAllBrokers, {
         headers: {
           "internal-x-key": X_API_KEY,
-        }
+        },
       })
       .then((response) => {
-        const responseData = response?.data as
-          | interfaceBrokerAll
-          | interfaceBrokerAllDaum[]
-          | undefined;
+        const responseData = response?.data as interfaceBrokerAll;
 
-        if (Array.isArray(responseData)) {
-          setResult(responseData);
-          return;
-        }
+        setResult(responseData);
 
-        if (
-          !responseData ||
-          !responseData.status ||
-          (responseData.code !== undefined && responseData.code !== 200)
-        ) {
-          setResult([]);
-          if (
-            Array.isArray(responseData?.error) &&
-            responseData.error.length > 0
-          ) {
-            setError(responseData.error);
-          } else if (
-            typeof responseData?.error === "string" &&
-            responseData.error
-          ) {
-            setError(responseData.error);
-          } else {
+        if (responseData?.status == false) {
+          if (responseData?.message) {
             setError(responseData?.message ?? "error_something_wrong");
+          } else if (responseData?.error) {
+            setError(responseData?.error ?? "error_something_wrong");
           }
-          return;
         }
-
-        setResult(Array.isArray(responseData.data) ? responseData.data : []);
+        // setResult(Array.isArray(responseData.data) ? responseData.data : []);
       })
       .catch((err) => {
-        setResult([]);
+        setResult(null);
         const errData = err?.response?.data as
-          | Partial<interfaceBrokerAll>
-          | undefined;
+          interfaceBrokerAll
+          
         if (Array.isArray(errData?.error) && errData.error.length > 0) {
           setError(errData.error);
         } else if (typeof errData?.error === "string" && errData.error) {

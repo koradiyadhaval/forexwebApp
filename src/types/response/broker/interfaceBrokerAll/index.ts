@@ -5,7 +5,7 @@ export interface interfaceBrokerAll {
   message?: string
   data?: interfaceBrokerAllDaum[]
   status: boolean
-  error?: string[]
+  error?: string[]|string
 }
 
 export interface interfaceBrokerAllDaum {

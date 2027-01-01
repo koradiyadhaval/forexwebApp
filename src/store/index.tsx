@@ -16,9 +16,11 @@ import {
   type TypedUseSelectorHook,
 } from "react-redux";
 import { userStore } from "./features/userStore";
+import { CommonDataStore } from "./features/CommonData";
 
 const rootReducer = combineReducers({
   userStore,
+  CommonDataStore,
 });
 
 export const storage = createAsyncStorage("ForexWebAppAsyncStorage");
