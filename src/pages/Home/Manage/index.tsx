@@ -38,14 +38,6 @@ function Manage() {
 
   return (
     <div className="dashboard-page">
-      <Paper className="dashboard-page-header" elevation={0}>
-        <div className="dashboard-page-header-copy">
-          <p className="dashboard-eyebrow">{t("manage_eyebrow")}</p>
-          <h2>{t("manage_title")}</h2>
-          <p className="dashboard-subtitle">{t("manage_subtitle")}</p>
-        </div>
-      </Paper>
-
       <Paper className="dashboard-panel dashboard-manage-panel" elevation={0}>
         <div className="dashboard-tabs-bar">
           <Tabs

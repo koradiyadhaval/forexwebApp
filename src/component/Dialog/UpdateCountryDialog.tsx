@@ -8,13 +8,16 @@ import {
   Switch,
 } from "@mui/material";
 import { useFormik } from "formik";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 import * as Yup from "yup";
-import { AppButton } from "../../../../component/core/AppButton";
-import { AppTextField } from "../../../../component/core/AppTextField";
-import type { interfaceCountryAllDaum } from "../../../../types/response/Country/interfaceCountryAll";
-import { CloseIcon } from "../../drawerIcons";
+import { AppButton } from "../core/AppButton";
+import { AppTextField } from "../core/AppTextField";
+import { useUpdateCountry } from "../../services/Country/useUpdateCountry";
+import type { interfaceCountryAllDaum } from "../../types/response/Country/interfaceCountryAll";
+import { isStringArray } from "../../util";
+import { CloseIcon } from "../../pages/Home/drawerIcons";
 
 export interface UpdateCountryValues {
   id: number;
@@ -26,16 +29,25 @@ interface UpdateCountryDialogProps {
   open: boolean;
   country: interfaceCountryAllDaum | null;
   onClose: () => void;
-  onSubmit: (values: UpdateCountryValues) => void;
+  onSuccess: (values: UpdateCountryValues) => void;
 }
 
 export function UpdateCountryDialog({
   open,
   country,
   onClose,
-  onSubmit,
+  onSuccess,
 }: UpdateCountryDialogProps) {
   const { t } = useTranslation();
+  const {
+    onUpdate,
+    onUpdateLoading,
+    onUpdateResult,
+    setOnUpdateResult,
+    UpdateCountryError,
+    setCountryUpdateError,
+  } = useUpdateCountry();
+  const lastSubmittedRef = useRef<UpdateCountryValues | null>(null);
 
   const validationSchema = useMemo(
     () =>
@@ -55,16 +67,92 @@ export function UpdateCountryDialog({
     validationSchema,
     onSubmit: (values) => {
       if (!country) return;
-      onSubmit({
+      const payload: UpdateCountryValues = {
         id: country.id,
         name: values.name.trim(),
         active: values.active,
-      });
+      };
+      lastSubmittedRef.current = payload;
+      onUpdate(payload);
     },
   });
 
+  const { resetForm } = formik;
+
+  useEffect(() => {
+    if (!UpdateCountryError) return;
+
+    if (Array.isArray(UpdateCountryError) && isStringArray(UpdateCountryError)) {
+      UpdateCountryError.forEach((err) => {
+        toast.error(err, { toastId: err });
+      });
+    } else if (typeof UpdateCountryError === "string") {
+      const message =
+        UpdateCountryError === "error_something_wrong"
+          ? t("error_something_wrong")
+          : UpdateCountryError;
+      toast.error(message, { toastId: message });
+    } else {
+      const fallback = t("error_something_wrong");
+      toast.error(fallback, { toastId: fallback });
+    }
+
+    setCountryUpdateError(null);
+  }, [UpdateCountryError, setCountryUpdateError, t]);
+
+  useEffect(() => {
+    if (!onUpdateResult) return;
+
+    if (onUpdateResult.status && onUpdateResult.code === 200) {
+      const updatedValues = onUpdateResult.data ?? lastSubmittedRef.current;
+      const successMessage =
+        onUpdateResult.message ||
+        t("manage_country_updated_toast", {
+          name: updatedValues?.name ?? "",
+        });
+
+      toast.success(successMessage, { toastId: successMessage });
+      setOnUpdateResult(null);
+      lastSubmittedRef.current = null;
+      resetForm();
+
+      if (updatedValues) {
+        onSuccess(updatedValues);
+      } else {
+        onClose();
+      }
+      return;
+    }
+
+    if (
+      onUpdateResult.error &&
+      isStringArray(onUpdateResult.error) &&
+      onUpdateResult.error.length > 0
+    ) {
+      onUpdateResult.error.forEach((err) => {
+        toast.error(err, { toastId: err });
+      });
+    } else if (
+      typeof onUpdateResult.error === "string" &&
+      onUpdateResult.error
+    ) {
+      toast.error(onUpdateResult.error, { toastId: onUpdateResult.error });
+    } else if (onUpdateResult.message) {
+      toast.error(onUpdateResult.message, { toastId: onUpdateResult.message });
+    } else {
+      const fallback = t("error_something_wrong");
+      toast.error(fallback, { toastId: fallback });
+    }
+
+    setOnUpdateResult(null);
+  }, [onUpdateResult, onClose, onSuccess, resetForm, setOnUpdateResult, t]);
+
   const handleClose = () => {
-    formik.resetForm();
+    if (onUpdateLoading) return;
+    lastSubmittedRef.current = null;
+    setCountryUpdateError(null);
+    setOnUpdateResult(null);
+    resetForm();
     onClose();
   };
 
@@ -86,6 +174,7 @@ export function UpdateCountryDialog({
         </div>
         <IconButton
           size="small"
+          disabled={onUpdateLoading}
           onClick={handleClose}
           aria-label={t("manage_country_close_button")}
           className="dashboard-dialog-close-btn"
@@ -102,6 +191,7 @@ export function UpdateCountryDialog({
             size="small"
             id="update-country-name"
             name="name"
+            disabled={onUpdateLoading}
             label={t("manage_country_field_name")}
             placeholder={t("manage_country_field_name_placeholder")}
             value={formik.values.name}
@@ -121,6 +211,7 @@ export function UpdateCountryDialog({
                   id="update-country-status"
                   name="active"
                   color="success"
+                  disabled={onUpdateLoading}
                   checked={formik.values.active}
                   onChange={(_, checked) =>
                     formik.setFieldValue("active", checked)
@@ -141,6 +232,7 @@ export function UpdateCountryDialog({
           <AppButton
             type="button"
             variant="outlined"
+            disabled={onUpdateLoading}
             onClick={handleClose}
             className="dashboard-btn-outlined"
           >
@@ -149,6 +241,8 @@ export function UpdateCountryDialog({
           <AppButton
             type="submit"
             variant="contained"
+            loading={onUpdateLoading}
+            disabled={onUpdateLoading}
             className="dashboard-btn-primary"
           >
             {t("manage_country_submit_button")}

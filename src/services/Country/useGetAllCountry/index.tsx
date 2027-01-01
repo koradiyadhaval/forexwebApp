@@ -5,7 +5,7 @@ import type { interfaceCountryAll } from "../../../types/response/Country/interf
 import api from "../../../api";
 import { useAppDispatch } from "../../../store";
 import { setCountryData } from "../../../store/features/CommonData";
-import useAxiosAuth from "../../../hooks/useAxiosAuth";
+ 
 export const useGetAllCountry = () => {
   // const api = useAxiosAuth();
   const [result, setResult] = useState<interfaceCountryAll | null>();

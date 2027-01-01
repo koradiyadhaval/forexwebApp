@@ -28,7 +28,7 @@ export const useGetAllBrokers = () => {
   const getAllBrokers = useCallback(() => {
     setLoading(true);
     setError(null);
-
+    setResult(null);
     api
       .get(GetAllBrokers, {
         headers: {
@@ -39,7 +39,7 @@ export const useGetAllBrokers = () => {
         const responseData = response?.data as interfaceBrokerAll;
 
         setResult(responseData);
-
+        
         if (responseData?.status == false) {
           if (responseData?.message) {
             setError(responseData?.message ?? "error_something_wrong");
@@ -69,5 +69,5 @@ export const useGetAllBrokers = () => {
       });
   }, []);
 
-  return { getAllBrokers, loading, result, error };
+  return { getAllBrokers, loading, result, getAllBrokerError:error,setMyBrokerError:setError };
 };

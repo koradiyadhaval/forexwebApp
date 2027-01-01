@@ -29,7 +29,7 @@ import {
 
 function Broker() {
   const { t } = useTranslation();
-  const { getAllBrokers, loading, result, error } = useGetAllBrokers();
+  const { getAllBrokers, loading, result, getAllBrokerError ,setMyBrokerError } = useGetAllBrokers();
   const [searchQuery, setSearchQuery] = useState("");
   const trimmedQuery = searchQuery.trim();
 
@@ -38,21 +38,22 @@ function Broker() {
   }, [getAllBrokers]);
 
   useEffect(() => {
-    if (!error) return;
+    if (!getAllBrokerError) return;
 
-    if (Array.isArray(error) && isStringArray(error)) {
-      error.forEach((err) => {
+    if (Array.isArray(getAllBrokerError) && isStringArray(getAllBrokerError)) {
+      getAllBrokerError.forEach((err) => {
         toast.error(err, { toastId: err });
       });
-    } else if (typeof error === "string") {
+    } else if (typeof getAllBrokerError === "string") {
       const message =
-        error === "error_something_wrong" ? t("error_something_wrong") : error;
+        getAllBrokerError === "error_something_wrong" ? t("error_something_wrong") : getAllBrokerError;
       toast.error(message, { toastId: message });
     } else {
       const fallback = t("error_something_wrong");
       toast.error(fallback, { toastId: fallback });
     }
-  }, [error, t]);
+    setMyBrokerError(null)
+  }, [getAllBrokerError, t]);
 
   const visibleBrokers = useMemo(() => {
     if (!trimmedQuery) return result?.data ?? [];
@@ -74,38 +75,29 @@ function Broker() {
     );
   };
 
+  useEffect(() => {
+    if (!result || Array.isArray(result)) return;
+
+    if (!result.status || result.code !== 200) {
+      if (result.error && isStringArray(result.error) && result.error.length > 0) {
+        result.error.forEach((err) => {
+          toast.error(err, { toastId: err });
+        });
+      } else if (typeof result.error === "string" && result.error) {
+        toast.error(result.error, { toastId: result.error });
+      } else if (result.message) {
+        toast.error(result.message, { toastId: result.message });
+      } else {
+        const fallback = t("error_something_wrong");
+        toast.error(fallback, { toastId: fallback });
+      }
+    }else if(result.status && result.code === 200 && result.message){
+      toast.success(result.message, { toastId: result.message +new Date().getTime() });
+    }
+  }, [result, t]);
+
   return (
     <div className="dashboard-manage-tab-content">
-      <div className="dashboard-manage-tab-header">
-        <div className="dashboard-section-heading">
-          <h3>{t("manage_broker_title")}</h3>
-          <p>{t("manage_broker_subtitle")}</p>
-        </div>
-        <div className="dashboard-manage-header-actions">
-          <AppButton
-            variant="outlined"
-            className="dashboard-btn-outlined"
-            disabled={loading}
-            onClick={getAllBrokers}
-          >
-            {t("manage_broker_refresh_button")}
-          </AppButton>
-          <AppButton
-            variant="contained"
-            className="dashboard-btn-primary"
-            onClick={() =>
-              toast.info(
-                t("dashboard_coming_soon_toast", {
-                  feature: t("manage_broker_title"),
-                })
-              )
-            }
-          >
-            {t("manage_broker_add_button")}
-          </AppButton>
-        </div>
-      </div>
-
       <div className="dashboard-toolbar-controls">
         <AppTextField
           fullWidth
@@ -134,6 +126,27 @@ function Broker() {
           onClick={() => setSearchQuery("")}
         >
           {t("manage_clear_button")}
+        </AppButton>
+        <AppButton
+          variant="outlined"
+          className="dashboard-btn-outlined"
+          disabled={loading}
+          onClick={getAllBrokers}
+        >
+          {t("manage_broker_refresh_button")}
+        </AppButton>
+        <AppButton
+          variant="contained"
+          className="dashboard-btn-primary"
+          onClick={() =>
+            toast.info(
+              t("dashboard_coming_soon_toast", {
+                feature: t("manage_broker_title"),
+              })
+            )
+          }
+        >
+          {t("manage_broker_add_button")}
         </AppButton>
       </div>
 

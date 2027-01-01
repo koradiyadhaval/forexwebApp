@@ -147,7 +147,7 @@
   "manage_country_name_required": "Country name is required.",
   "manage_country_submit_button": "Submit",
   "manage_country_close_button": "Close",
-  "manage_country_updated_toast": "{{name}} updated locally. Connect the update country API to persist changes.",
+  "manage_country_updated_toast": "{{name}} updated successfully.",
 
   "manage_broker_title": "Broker",
   "manage_broker_subtitle": "View, add, edit, and delete broker configurations.",

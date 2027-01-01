@@ -24,20 +24,14 @@ import {
   EditIcon,
   SearchIcon,
 } from "../../drawerIcons";
-import {
-  UpdateCountryDialog,
-  type UpdateCountryValues,
-} from "./UpdateCountryDialog";
+import { UpdateCountryDialog } from "../../../../component/Dialog/UpdateCountryDialog";
 
 function AppCountry() {
   const { t } = useTranslation();
-  const { getAllCountries, loading, result, error } = useGetAllCountry();
+  const { getAllCountries, loading, result, CountryError,setCountryError  } = useGetAllCountry();
   const [searchQuery, setSearchQuery] = useState("");
   const [editingCountry, setEditingCountry] =
     useState<interfaceCountryAllDaum | null>(null);
-  const [updatedCountries, setUpdatedCountries] = useState<
-    Record<number, Pick<interfaceCountryAllDaum, "name" | "active">>
-  >({});
   const trimmedQuery = searchQuery.trim();
 
   useEffect(() => {
@@ -45,21 +39,22 @@ function AppCountry() {
   }, [getAllCountries]);
 
   useEffect(() => {
-    if (!error) return;
+    if (!CountryError) return;
 
-    if (Array.isArray(error) && isStringArray(error)) {
-      error.forEach((err) => {
+    if (Array.isArray(CountryError) && isStringArray(CountryError)) {
+      CountryError.forEach((err) => {
         toast.error(err, { toastId: err });
       });
-    } else if (typeof error === "string") {
+    } else if (typeof CountryError === "string") {
       const message =
-        error === "error_something_wrong" ? t("error_something_wrong") : error;
+        CountryError === "error_something_wrong" ? t("error_something_wrong") : CountryError;
       toast.error(message, { toastId: message });
     } else {
       const fallback = t("error_something_wrong");
       toast.error(fallback, { toastId: fallback });
     }
-  }, [error, t]);
+    setCountryError(null)
+  }, [CountryError, t]);
 
   useEffect(() => {
     if (!result || Array.isArray(result)) return;
@@ -77,21 +72,20 @@ function AppCountry() {
         const fallback = t("error_something_wrong");
         toast.error(fallback, { toastId: fallback });
       }
+    }else if(result.status && result.code === 200 && result.message){
+      toast.success(result.message, { toastId: result.message });
     }
   }, [result, t]);
 
   const countries: interfaceCountryAllDaum[] = useMemo(() => {
-    let baseCountries: interfaceCountryAllDaum[] = [];
     if (Array.isArray(result)) {
-      baseCountries = result;
-    } else if (result && result.status && Array.isArray(result.data)) {
-      baseCountries = result.data;
+      return result;
     }
-    return baseCountries.map((country) => {
-      const override = updatedCountries[country.id];
-      return override ? { ...country, ...override } : country;
-    });
-  }, [result, updatedCountries]);
+    if (result && result.status && Array.isArray(result.data)) {
+      return result.data;
+    }
+    return [];
+  }, [result]);
 
   const visibleCountries = useMemo(() => {
     if (!trimmedQuery) return countries;
@@ -104,7 +98,6 @@ function AppCountry() {
   }, [countries, trimmedQuery]);
 
   const handleRefresh = () => {
-    setUpdatedCountries({});
     getAllCountries();
   };
 
@@ -116,54 +109,13 @@ function AppCountry() {
     setEditingCountry(null);
   };
 
-  const handleUpdateCountry = (values: UpdateCountryValues) => {
-    setUpdatedCountries((prev) => ({
-      ...prev,
-      [values.id]: {
-        name: values.name,
-        active: values.active,
-      },
-    }));
+  const handleUpdateCountrySuccess = () => {
     setEditingCountry(null);
-    toast.success(
-      t("manage_country_updated_toast", {
-        name: values.name,
-      })
-    );
+    getAllCountries();
   };
 
   return (
     <div className="dashboard-manage-tab-content">
-      <div className="dashboard-manage-tab-header">
-        <div className="dashboard-section-heading">
-          <h3>{t("manage_country_title")}</h3>
-          <p>{t("manage_country_subtitle")}</p>
-        </div>
-        <div className="dashboard-manage-header-actions">
-          <AppButton
-            variant="outlined"
-            className="dashboard-btn-outlined"
-            disabled={loading}
-            onClick={handleRefresh}
-          >
-            {t("manage_country_refresh_button")}
-          </AppButton>
-          <AppButton
-            variant="contained"
-            className="dashboard-btn-primary"
-            onClick={() =>
-              toast.info(
-                t("dashboard_coming_soon_toast", {
-                  feature: t("manage_country_title"),
-                })
-              )
-            }
-          >
-            {t("manage_country_add_button")}
-          </AppButton>
-        </div>
-      </div>
-
       <div className="dashboard-toolbar-controls">
         <AppTextField
           fullWidth
@@ -192,6 +144,27 @@ function AppCountry() {
           onClick={() => setSearchQuery("")}
         >
           {t("manage_clear_button")}
+        </AppButton>
+        <AppButton
+          variant="outlined"
+          className="dashboard-btn-outlined"
+          disabled={loading}
+          onClick={handleRefresh}
+        >
+          {t("manage_country_refresh_button")}
+        </AppButton>
+        <AppButton
+          variant="contained"
+          className="dashboard-btn-primary"
+          onClick={() =>
+            toast.info(
+              t("dashboard_coming_soon_toast", {
+                feature: t("manage_country_title"),
+              })
+            )
+          }
+        >
+          {t("manage_country_add_button")}
         </AppButton>
       </div>
 
@@ -280,7 +253,7 @@ function AppCountry() {
         open={Boolean(editingCountry)}
         country={editingCountry}
         onClose={handleCloseEditDialog}
-        onSubmit={handleUpdateCountry}
+        onSuccess={handleUpdateCountrySuccess}
       />
     </div>
   );

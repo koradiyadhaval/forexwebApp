@@ -475,21 +475,6 @@ $dashboard-appbar-height-mobile: 60px;
   }
 }
 
-.dashboard-manage-tab-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.dashboard-manage-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
 .dashboard-loading-state {
   display: grid;
   justify-items: center;
@@ -716,6 +701,10 @@ $dashboard-appbar-height-mobile: 60px;
   display: flex;
   align-items: stretch;
   gap: 12px;
+
+  .MuiButton-root {
+    flex-shrink: 0;
+  }
 }
 
 .dashboard-table-wrap {
@@ -1085,20 +1074,6 @@ $dashboard-appbar-height-mobile: 60px;
 
   .dashboard-tabpanel {
     padding: 18px 16px;
-  }
-
-  .dashboard-manage-tab-header {
-    flex-direction: column;
-    align-items: stretch;
-
-    .MuiButton-root {
-      width: 100%;
-    }
-  }
-
-  .dashboard-manage-header-actions {
-    flex-direction: column;
-    align-items: stretch;
   }
 
   .dashboard-stats-grid,

@@ -21,26 +21,6 @@ function Exchange() {
 
   return (
     <div className="dashboard-manage-tab-content">
-      <div className="dashboard-manage-tab-header">
-        <div className="dashboard-section-heading">
-          <h3>{t("manage_exchange_title")}</h3>
-          <p>{t("manage_exchange_subtitle")}</p>
-        </div>
-        <AppButton
-          variant="contained"
-          className="dashboard-btn-primary"
-          onClick={() =>
-            toast.info(
-              t("dashboard_coming_soon_toast", {
-                feature: t("manage_exchange_title"),
-              })
-            )
-          }
-        >
-          {t("manage_exchange_add_button")}
-        </AppButton>
-      </div>
-
       <div className="dashboard-toolbar-controls">
         <AppTextField
           fullWidth
@@ -68,6 +48,19 @@ function Exchange() {
           onClick={() => setSearchQuery("")}
         >
           {t("manage_clear_button")}
+        </AppButton>
+        <AppButton
+          variant="contained"
+          className="dashboard-btn-primary"
+          onClick={() =>
+            toast.info(
+              t("dashboard_coming_soon_toast", {
+                feature: t("manage_exchange_title"),
+              })
+            )
+          }
+        >
+          {t("manage_exchange_add_button")}
         </AppButton>
       </div>
 
