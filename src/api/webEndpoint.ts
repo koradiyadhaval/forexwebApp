@@ -9,3 +9,4 @@ export const VerifyOtp = "auth/verifyotp";
 */
 export const GetAllBrokers = "broker";
 export const GetAllCountriesUrl = "masterscript/country";
+export const GetAllExchangeUrl = "masterscript/exchange";
