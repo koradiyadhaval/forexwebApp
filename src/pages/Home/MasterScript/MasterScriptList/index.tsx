@@ -156,13 +156,11 @@ function MasterScriptList() {
 
   const handleEditScript = useCallback(
     (row: InterfaceMasterScriptresponseDatum) => {
-      toast.info(
-        t("master_script_edit_coming_soon", {
-          name: row.name,
-        })
-      );
+      navigate(`/home/master-script/update/${row.id}`, {
+        state: { masterScript: row },
+      });
     },
-    [t]
+    [navigate]
   );
 
   const handleOpenDeleteDialog = useCallback(
