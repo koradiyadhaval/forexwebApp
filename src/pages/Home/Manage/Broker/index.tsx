@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { AddBrokerDialog } from "../../../../component/Dialog/AddBrokerDialog";
 import { DeleteBrokerDialog } from "../../../../component/Dialog/DeleteBrokerDialog";
+import { EditBrokerDialog } from "../../../../component/Dialog/EditBrokerDialog";
 import { AppButton } from "../../../../component/core/AppButton";
 import { AppTextField } from "../../../../component/core/AppTextField";
 import { useGetAllBrokers } from "../../../../services/Broker/useGetAllBrokers";
@@ -26,7 +27,6 @@ import {
   DeleteIcon,
   EditIcon,
   SearchIcon,
-  ViewIcon,
 } from "../../drawerIcons";
 
 function Broker() {
@@ -34,6 +34,8 @@ function Broker() {
   const { getAllBrokers, loading, result, getAllBrokerError ,setMyBrokerError } = useGetAllBrokers();
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editingBroker, setEditingBroker] =
+    useState<interfaceBrokerAllDaum | null>(null);
   const [brokerToDelete, setBrokerToDelete] =
     useState<interfaceBrokerAllDaum | null>(null);
   const trimmedQuery = searchQuery.trim();
@@ -72,14 +74,6 @@ function Broker() {
     );
   }, [result, trimmedQuery]);
 
-  const handleAction = (actionLabel: string, broker: interfaceBrokerAllDaum) => {
-    toast.info(
-      t("dashboard_coming_soon_toast", {
-        feature: `${actionLabel} ${broker.name}`,
-      })
-    );
-  };
-
   const handleOpenAddDialog = () => {
     setIsAddDialogOpen(true);
   };
@@ -90,6 +84,19 @@ function Broker() {
 
   const handleAddBrokerSuccess = () => {
     setIsAddDialogOpen(false);
+    getAllBrokers();
+  };
+
+  const handleOpenEditDialog = (broker: interfaceBrokerAllDaum) => {
+    setEditingBroker(broker);
+  };
+
+  const handleCloseEditDialog = () => {
+    setEditingBroker(null);
+  };
+
+  const handleEditBrokerSuccess = () => {
+    setEditingBroker(null);
     getAllBrokers();
   };
 
@@ -223,26 +230,12 @@ function Broker() {
                   </TableCell>
                   <TableCell align="right">
                     <div className="dashboard-table-actions">
-                      <Tooltip title={t("manage_action_view")}>
-                        <IconButton
-                          size="small"
-                          className="dashboard-action-btn is-view"
-                          aria-label={`${t("manage_action_view")} ${broker.name}`}
-                          onClick={() =>
-                            handleAction(t("manage_action_view"), broker)
-                          }
-                        >
-                          <ViewIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
                       <Tooltip title={t("manage_action_edit")}>
                         <IconButton
                           size="small"
                           className="dashboard-action-btn is-edit"
                           aria-label={`${t("manage_action_edit")} ${broker.name}`}
-                          onClick={() =>
-                            handleAction(t("manage_action_edit"), broker)
-                          }
+                          onClick={() => handleOpenEditDialog(broker)}
                         >
                           <EditIcon fontSize="small" />
                         </IconButton>
@@ -288,6 +281,13 @@ function Broker() {
         open={isAddDialogOpen}
         onClose={handleCloseAddDialog}
         onSuccess={handleAddBrokerSuccess}
+      />
+
+      <EditBrokerDialog
+        open={Boolean(editingBroker)}
+        broker={editingBroker}
+        onClose={handleCloseEditDialog}
+        onSuccess={handleEditBrokerSuccess}
       />
 
       <DeleteBrokerDialog
