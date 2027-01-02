@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Chip, CircularProgress, InputAdornment } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { DeleteMasterScriptDialog } from "../../../../component/Dialog/DeleteMasterScriptDialog";
 import { AppButton } from "../../../../component/core/AppButton";
 import {
   AppTableView,
@@ -38,6 +40,7 @@ function formatUpdatedTime(value: string | null | undefined): string {
 
 function MasterScriptList() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const {
     getAllMasterscript,
     masterscriptfetchLoading,
@@ -46,6 +49,8 @@ function MasterScriptList() {
     setMasterscriptFetchAllError,
   } = useGetAllMasterscript();
   const [searchQuery, setSearchQuery] = useState("");
+  const [masterScriptToDelete, setMasterScriptToDelete] =
+    useState<InterfaceMasterScriptresponseDatum | null>(null);
   const trimmedQuery = searchQuery.trim();
 
   const dispatch = useDispatch();
@@ -146,8 +151,8 @@ function MasterScriptList() {
   }, [getAllMasterscript]);
 
   const handleAddScript = useCallback(() => {
-    toast.info(t("master_script_add_coming_soon"));
-  }, [t]);
+    navigate("/home/master-script/insert");
+  }, [navigate]);
 
   const handleEditScript = useCallback(
     (row: InterfaceMasterScriptresponseDatum) => {
@@ -160,16 +165,21 @@ function MasterScriptList() {
     [t]
   );
 
-  const handleDeleteScript = useCallback(
+  const handleOpenDeleteDialog = useCallback(
     (row: InterfaceMasterScriptresponseDatum) => {
-      toast.info(
-        t("master_script_delete_coming_soon", {
-          name: row.name,
-        })
-      );
+      setMasterScriptToDelete(row);
     },
-    [t]
+    []
   );
+
+  const handleCloseDeleteDialog = useCallback(() => {
+    setMasterScriptToDelete(null);
+  }, []);
+
+  const handleDeleteMasterScriptSuccess = useCallback(() => {
+    setMasterScriptToDelete(null);
+    getAllMasterscript();
+  }, [getAllMasterscript]);
 
   const columns: Column[] = useMemo(
     () => [
@@ -310,10 +320,10 @@ function MasterScriptList() {
         icon: <DeleteIcon fontSize="small" />,
         label: t("manage_action_delete"),
         color: "error",
-        onClick: handleDeleteScript,
+        onClick: handleOpenDeleteDialog,
       },
     ],
-    [handleDeleteScript, handleEditScript, t]
+    [handleEditScript, handleOpenDeleteDialog, t]
   );
 
   const emptyContent = masterscriptfetchLoading ? (
@@ -412,6 +422,13 @@ function MasterScriptList() {
           },
         }}
         className="dashboard-master-script-table"
+      />
+
+      <DeleteMasterScriptDialog
+        open={Boolean(masterScriptToDelete)}
+        masterScript={masterScriptToDelete}
+        onClose={handleCloseDeleteDialog}
+        onSuccess={handleDeleteMasterScriptSuccess}
       />
     </div>
   );
