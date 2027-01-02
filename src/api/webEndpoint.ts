@@ -11,3 +11,4 @@ export const GetAllBrokers = "broker";
 export const GetAllCountriesUrl = "masterscript/country";
 export const GetAllExchangeUrl = "masterscript/exchange";
 export const GetAllSegmentUrl = "masterscript/segment";
+export const GetAllMasterscriptUrl = "masterscript";

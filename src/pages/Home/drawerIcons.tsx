@@ -143,3 +143,11 @@ export function DeleteIcon(props: SvgIconProps) {
     </SvgIcon>
   );
 }
+
+export function InstrumentIcon(props: SvgIconProps) {
+  return (
+    <SvgIcon {...props} viewBox="0 0 24 24">
+      <path d="M7 4h2v2h1v8H9v6H7v-6H6V6h1V4zm8 4h2v2h1v6h-1v4h-2v-4h-1v-6h1V8z" />
+    </SvgIcon>
+  );
+}

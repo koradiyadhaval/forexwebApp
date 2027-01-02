@@ -43,6 +43,7 @@ export interface Column {
   type?: 'text' | 'chip' | 'status' | 'currency' | 'date' | 'custom';
   render?: (row: any) => React.ReactNode;
   sortable?: boolean;
+  sortValue?: (row: any) => string | number | boolean | null | undefined;
   ellipsis?: boolean;
 }
 
@@ -105,6 +106,14 @@ export interface CustomTableProps extends Omit<TableProps, 'ref'> {
   onRowsPerPageChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   /** Optional per-row sx styles — receives the row data object */
   rowSx?: (row: any) => SxProps<Theme>;
+  /** Show default table toolbar */
+  showToolbar?: boolean;
+  /** Alignment for the actions column */
+  actionsAlign?: 'left' | 'center' | 'right';
+  /** Custom sx styles for the TableContainer (e.g. maxHeight for sticky headers) */
+  tableContainerSx?: SxProps<Theme>;
+  /** Custom empty-state node when there are no rows */
+  emptyContent?: React.ReactNode;
 }
 
 // ==================== Custom Table Component ====================
@@ -130,6 +139,10 @@ export const AppTableView: React.FC<CustomTableProps> = ({
   onPageChange,
   onRowsPerPageChange,
   rowSx,
+  showToolbar = true,
+  actionsAlign = 'left',
+  tableContainerSx,
+  emptyContent,
   ...props
 }) => {
   const { t } = useTranslation();
@@ -201,20 +214,37 @@ export const AppTableView: React.FC<CustomTableProps> = ({
   // Sort data
   const sortedData = useMemo(() => {
     if (!sortable || !orderBy) return data;
+    const activeColumn = columns.find((col) => col.field === orderBy);
 
     return [...data].sort((a, b) => {
-      const aValue = a[orderBy];
-      const bValue = b[orderBy];
+      const aRaw = activeColumn?.sortValue
+        ? activeColumn.sortValue(a)
+        : a[orderBy];
+      const bRaw = activeColumn?.sortValue
+        ? activeColumn.sortValue(b)
+        : b[orderBy];
 
-      if (aValue < bValue) {
-        return order === 'asc' ? -1 : 1;
+      const aEmpty = aRaw === null || aRaw === undefined || aRaw === '';
+      const bEmpty = bRaw === null || bRaw === undefined || bRaw === '';
+      if (aEmpty && bEmpty) return 0;
+      if (aEmpty) return 1;
+      if (bEmpty) return -1;
+
+      let comparison: number;
+      if (typeof aRaw === 'number' && typeof bRaw === 'number') {
+        comparison = aRaw - bRaw;
+      } else if (typeof aRaw === 'boolean' && typeof bRaw === 'boolean') {
+        comparison = Number(aRaw) - Number(bRaw);
+      } else {
+        comparison = String(aRaw).localeCompare(String(bRaw), undefined, {
+          numeric: true,
+          sensitivity: 'base',
+        });
       }
-      if (aValue > bValue) {
-        return order === 'asc' ? 1 : -1;
-      }
-      return 0;
+
+      return order === 'asc' ? comparison : -comparison;
     });
-  }, [data, order, orderBy, sortable]);
+  }, [columns, data, order, orderBy, sortable]);
 
   // Paginate data
   const paginatedData = useMemo(() => {
@@ -277,57 +307,83 @@ export const AppTableView: React.FC<CustomTableProps> = ({
   };
 
   return (
-    <Box sx={{ width: '100%', ...sx }}>
+    <Box
+      sx={{
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: 0,
+        ...sx,
+      }}
+    >
       {/* Toolbar */}
-      <Toolbar
-        sx={{
-          pl: { sm: 2 },
-          pr: { xs: 1, sm: 1 },
-          bgcolor: 'background.paper',
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        {title && (
-          <Typography variant="h6" component="div" sx={{ flex: '1 1 100%' }}>
-            {title}
-          </Typography>
-        )}
-        
-        {selected.length > 0 && (
-          <Typography color="inherit" variant="subtitle1" sx={{ flex: '1 1 100%' }}>
-            {t('table_selected_count', { count: selected.length })}
-          </Typography>
-        )}
+      {showToolbar && (
+        <Toolbar
+          sx={{
+            pl: { sm: 2 },
+            pr: { xs: 1, sm: 1 },
+            bgcolor: 'background.paper',
+            borderBottom: '1px solid',
+            borderColor: 'divider',
+            flexShrink: 0,
+          }}
+        >
+          {title && (
+            <Typography variant="h6" component="div" sx={{ flex: '1 1 100%' }}>
+              {title}
+            </Typography>
+          )}
 
-        <Box>
-          <Tooltip title={t('table_filter_list')}>
-            <IconButton>
-              <SvgIcon>
-                <path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z" />
-              </SvgIcon>
-            </IconButton>
-          </Tooltip>
-          <Tooltip title={t('table_more_actions')}>
-            <IconButton>
-              <SvgIcon>
-                <path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" />
-              </SvgIcon>
-            </IconButton>
-          </Tooltip>
-        </Box>
-      </Toolbar>
+          {selected.length > 0 && (
+            <Typography color="inherit" variant="subtitle1" sx={{ flex: '1 1 100%' }}>
+              {t('table_selected_count', { count: selected.length })}
+            </Typography>
+          )}
+
+          <Box>
+            <Tooltip title={t('table_filter_list')}>
+              <IconButton>
+                <SvgIcon>
+                  <path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z" />
+                </SvgIcon>
+              </IconButton>
+            </Tooltip>
+            <Tooltip title={t('table_more_actions')}>
+              <IconButton>
+                <SvgIcon>
+                  <path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" />
+                </SvgIcon>
+              </IconButton>
+            </Tooltip>
+          </Box>
+        </Toolbar>
+      )}
 
       {/* Loading indicator */}
-      {loading && <LinearProgress />}
+      {loading && <LinearProgress sx={{ flexShrink: 0 }} />}
 
       {/* Table */}
-      <TableContainer component={Paper} sx={{ borderRadius: '8px', overflow: 'hidden' }}>
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          borderRadius: '8px',
+          border: '1px solid',
+          borderColor: 'divider',
+          overflow: 'auto',
+          flex: 1,
+          minHeight: 0,
+          ...tableContainerSx,
+        }}
+      >
         <Table stickyHeader {...props}>
           <TableHead>
             <TableRow>
               {showSelect && (
-                <TableCell padding="checkbox">
+                <TableCell
+                  padding="checkbox"
+                  sx={{ backgroundColor: '#f5f8f7' }}
+                >
                   <Checkbox
                     indeterminate={selected.length > 0 && selected.length < data.length}
                     checked={data.length > 0 && selected.length === data.length}
@@ -343,7 +399,8 @@ export const AppTableView: React.FC<CustomTableProps> = ({
                   sortDirection={orderBy === col.field ? order : false}
                   sx={{
                     fontWeight: 'bold',
-                    backgroundColor: 'grey.50',
+                    backgroundColor: '#f5f8f7',
+                    whiteSpace: 'nowrap',
                     ...(col.width && { width: col.width }),
                     ...(col.align && { textAlign: col.align }),
                   }}
@@ -363,7 +420,14 @@ export const AppTableView: React.FC<CustomTableProps> = ({
               ))}
 
               {showActions && (
-                <TableCell sx={{ fontWeight: 'bold', backgroundColor: 'grey.50' }}>
+                <TableCell
+                  align={actionsAlign}
+                  sx={{
+                    fontWeight: 'bold',
+                    backgroundColor: '#f5f8f7',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   {t('table_actions')}
                 </TableCell>
               )}
@@ -376,21 +440,23 @@ export const AppTableView: React.FC<CustomTableProps> = ({
                 <TableCell
                   colSpan={columns.length + (showSelect ? 1 : 0) + (showActions ? 1 : 0)}
                   align="center"
-                  sx={{ py: 4 }}
+                  sx={{ py: emptyContent ? 0 : 4, borderBottom: emptyContent ? 'none' : undefined }}
                 >
-                  <Typography color="textSecondary">
-                    {emptyMessage ?? t('table_no_data')}
-                  </Typography>
+                  {emptyContent ?? (
+                    <Typography color="textSecondary">
+                      {emptyMessage ?? t('table_no_data')}
+                    </Typography>
+                  )}
                 </TableCell>
               </TableRow>
             ) : (
               paginatedData.map((row, index) => {
-                const rowIndex = page * rowsPerPage + index;
+                const rowIndex = activePage * activeRowsPerPage + index;
                 const isSelected = selected.indexOf(rowIndex) !== -1;
 
                 return (
                   <TableRow
-                    key={rowIndex}
+                    key={row?.id ?? rowIndex}
                     hover
                     selected={isSelected}
                     onClick={() => onRowClick && onRowClick(row)}
@@ -431,12 +497,24 @@ export const AppTableView: React.FC<CustomTableProps> = ({
                     ))}
 
                     {showActions && (
-                      <TableCell>
-                        <Box sx={{ display: 'flex', gap: 1 }}>
+                      <TableCell align={actionsAlign}>
+                        <Box
+                          sx={{
+                            display: 'inline-flex',
+                            gap: 1,
+                            justifyContent:
+                              actionsAlign === 'right'
+                                ? 'flex-end'
+                                : actionsAlign === 'center'
+                                  ? 'center'
+                                  : 'flex-start',
+                          }}
+                        >
                           {actions.map((action, idx) => (
                             <Tooltip key={idx} title={action.label || ''}>
                               <IconButton
                                 size="small"
+                                aria-label={action.label || undefined}
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   action.onClick(row);

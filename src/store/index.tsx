@@ -17,10 +17,12 @@ import {
 } from "react-redux";
 import { userStore } from "./features/userStore";
 import { CommonDataStore } from "./features/CommonData";
+import { masterscriptStore } from "./features/MasterscriptSlice";
 
 const rootReducer = combineReducers({
   userStore,
   CommonDataStore,
+  MasterscriptSlice:masterscriptStore
 });
 
 export const storage = createAsyncStorage("ForexWebAppAsyncStorage");

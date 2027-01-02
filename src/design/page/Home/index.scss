@@ -425,6 +425,62 @@ $dashboard-appbar-height-mobile: 60px;
     padding: 0;
     overflow: hidden;
   }
+
+  &.dashboard-master-script-shell {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - #{$dashboard-appbar-height} - 60px);
+    overflow: hidden;
+  }
+
+  &.dashboard-master-script-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: calc(100vh - #{$dashboard-appbar-height} - 60px);
+    overflow: hidden;
+  }
+}
+
+.dashboard-master-script-tabs-bar {
+  flex-shrink: 0;
+}
+
+.dashboard-master-script-tabpanel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px 24px;
+}
+
+.dashboard-master-script-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+
+.dashboard-master-script-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  flex-shrink: 0;
+  background: $dashboard-surface;
+}
+
+.dashboard-master-script-table {
+  flex: 1;
+  min-height: 0;
+
+  .MuiTableHead-root .MuiTableCell-root {
+    background: #f5f8f7;
+    color: $dashboard-ink;
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+  }
 }
 
 .dashboard-tabs-bar {
@@ -960,6 +1016,11 @@ $dashboard-appbar-height-mobile: 60px;
     padding: calc(#{$dashboard-appbar-height} + 32px) 40px 44px;
   }
 
+  .dashboard-panel.dashboard-master-script-shell,
+  .dashboard-panel.dashboard-master-script-panel {
+    max-height: calc(100vh - #{$dashboard-appbar-height} - 76px);
+  }
+
   .dashboard-main-inner {
     max-width: 1440px;
   }
@@ -1066,6 +1127,22 @@ $dashboard-appbar-height-mobile: 60px;
     &.dashboard-manage-panel {
       padding: 0;
     }
+
+    &.dashboard-master-script-shell,
+    &.dashboard-master-script-panel {
+      max-height: none;
+      overflow: visible;
+    }
+  }
+
+  .dashboard-master-script-tabpanel {
+    padding: 18px 16px;
+  }
+
+  .dashboard-master-script-toolbar {
+    top: $dashboard-appbar-height-mobile;
+    padding-top: 4px;
+    padding-bottom: 4px;
   }
 
   .dashboard-tabs-bar {
