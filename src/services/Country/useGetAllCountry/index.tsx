@@ -16,12 +16,13 @@ export const useGetAllCountry = () => {
     const dispatch = useAppDispatch();
 
     useEffect(() => {
-      if (result?.data?.length && result?.data?.length > 0) {
-        dispatch(setCountryData(result?.data));
+      if (!result) return;
+      if (result.data?.length && result.data.length > 0) {
+        dispatch(setCountryData(result.data));
       } else {
         dispatch(setCountryData([]));
       }
-    }, [result]);
+    }, [dispatch, result]);
 
     
 
@@ -43,17 +44,18 @@ export const useGetAllCountry = () => {
       })
       .catch((err) => {
         setResult(null);
-    
-        const result = err.response.data as interfaceCountryAll;
-        if (err?.response?.data) {
-          setResult(err.response.data);
 
+        const responseData = err?.response?.data as
+          | interfaceCountryAll
+          | undefined;
+        if (responseData) {
+          setResult(responseData);
         }
 
-        if (result.message) {
-          setError(result.message);
-        } else if (result.error) {
-          setError(result.error);
+        if (responseData?.message) {
+          setError(responseData.message);
+        } else if (responseData?.error) {
+          setError(responseData.error);
         } else {
           setError("error_something_wrong");
         }

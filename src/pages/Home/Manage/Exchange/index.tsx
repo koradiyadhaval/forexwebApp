@@ -14,6 +14,8 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import { AddExchangeDialog } from "../../../../component/core/AddExchangeDialog";
+import { DeleteExchangeDialog } from "../../../../component/core/DeleteExchangeDialog";
 import { AppButton } from "../../../../component/core/AppButton";
 import { AppTextField } from "../../../../component/core/AppTextField";
 import { useGetAllExchange } from "../../../../services/Exchange/useGetAllExchange";
@@ -37,6 +39,9 @@ function Exchange() {
     setExchangeGetError,
   } = useGetAllExchange();
   const [searchQuery, setSearchQuery] = useState("");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [exchangeToDelete, setExchangeToDelete] =
+    useState<interfaceGetAllExchangeDaum | null>(null);
   const trimmedQuery = searchQuery.trim();
 
   useEffect(() => {
@@ -131,6 +136,32 @@ function Exchange() {
     getAlExchange();
   };
 
+  const handleOpenAddDialog = () => {
+    setIsAddDialogOpen(true);
+  };
+
+  const handleCloseAddDialog = () => {
+    setIsAddDialogOpen(false);
+  };
+
+  const handleAddExchangeSuccess = () => {
+    setIsAddDialogOpen(false);
+    getAlExchange();
+  };
+
+  const handleOpenDeleteDialog = (exchange: interfaceGetAllExchangeDaum) => {
+    setExchangeToDelete(exchange);
+  };
+
+  const handleCloseDeleteDialog = () => {
+    setExchangeToDelete(null);
+  };
+
+  const handleDeleteExchangeSuccess = () => {
+    setExchangeToDelete(null);
+    getAlExchange();
+  };
+
   const handleAction = (
     actionLabel: string,
     exchange: interfaceGetAllExchangeDaum
@@ -184,13 +215,7 @@ function Exchange() {
         <AppButton
           variant="contained"
           className="dashboard-btn-primary"
-          onClick={() =>
-            toast.info(
-              t("dashboard_coming_soon_toast", {
-                feature: t("manage_exchange_title"),
-              })
-            )
-          }
+          onClick={handleOpenAddDialog}
         >
           {t("manage_exchange_add_button")}
         </AppButton>
@@ -274,9 +299,7 @@ function Exchange() {
                           size="small"
                           className="dashboard-action-btn is-delete"
                           aria-label={`${t("manage_action_delete")} ${exchange.name}`}
-                          onClick={() =>
-                            handleAction(t("manage_action_delete"), exchange)
-                          }
+                          onClick={() => handleOpenDeleteDialog(exchange)}
                         >
                           <DeleteIcon fontSize="small" />
                         </IconButton>
@@ -307,6 +330,19 @@ function Exchange() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      <AddExchangeDialog
+        open={isAddDialogOpen}
+        onClose={handleCloseAddDialog}
+        onSuccess={handleAddExchangeSuccess}
+      />
+
+      <DeleteExchangeDialog
+        open={Boolean(exchangeToDelete)}
+        exchange={exchangeToDelete}
+        onClose={handleCloseDeleteDialog}
+        onSuccess={handleDeleteExchangeSuccess}
+      />
     </div>
   );
 }

@@ -1,24 +1,23 @@
 // interfaceGetAllExchange
 
-
-export interface interfacePostExchange {
-  code: number
-  status: boolean
-  message?: string
-  error: string|string[]|null
-  data?: interfacePostExchangeDaum[]
+export interface interfaceGetAllExchange {
+  code: number;
+  status: boolean;
+  message?: string;
+  error?: string | string[] | null;
+  data?: interfaceGetAllExchangeDaum[];
 }
 
-export interface interfacePostExchangeDaum {
-  id: number
-  name: string
-  active: boolean
-  country: number
-  Country?: interfacePostExchangeCountry
+export interface interfaceGetAllExchangeDaum {
+  id: number;
+  name: string;
+  active: boolean;
+  country: number;
+  Country?: interfaceGetAllExchangeCountry;
 }
 
-export interface interfacePostExchangeCountry {
-  id: number
-  name: string
-  active: boolean
+export interface interfaceGetAllExchangeCountry {
+  id: number;
+  name: string;
+  active: boolean;
 }
