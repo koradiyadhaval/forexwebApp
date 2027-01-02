@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import {   GetAllBrokers,  } from "../../../api/webEndpoint";
 import { X_API_KEY } from "../../../util/constant";
 import useAxiosAuth from "../../../hooks/useAxiosAuth";
-import type { InterfacePostSegment } from "../../../types/response/Segment/interfaceFetchAllSegment/interfacePostSegment";
 import type { InterfacePostBroker } from "../../../types/response/broker/interfacePostBroker";
 
 export interface PostBrokerPayload {

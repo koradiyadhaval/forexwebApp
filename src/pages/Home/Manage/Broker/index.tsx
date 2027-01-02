@@ -14,6 +14,8 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import { AddBrokerDialog } from "../../../../component/Dialog/AddBrokerDialog";
+import { DeleteBrokerDialog } from "../../../../component/Dialog/DeleteBrokerDialog";
 import { AppButton } from "../../../../component/core/AppButton";
 import { AppTextField } from "../../../../component/core/AppTextField";
 import { useGetAllBrokers } from "../../../../services/Broker/useGetAllBrokers";
@@ -31,6 +33,9 @@ function Broker() {
   const { t } = useTranslation();
   const { getAllBrokers, loading, result, getAllBrokerError ,setMyBrokerError } = useGetAllBrokers();
   const [searchQuery, setSearchQuery] = useState("");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [brokerToDelete, setBrokerToDelete] =
+    useState<interfaceBrokerAllDaum | null>(null);
   const trimmedQuery = searchQuery.trim();
 
   useEffect(() => {
@@ -73,6 +78,32 @@ function Broker() {
         feature: `${actionLabel} ${broker.name}`,
       })
     );
+  };
+
+  const handleOpenAddDialog = () => {
+    setIsAddDialogOpen(true);
+  };
+
+  const handleCloseAddDialog = () => {
+    setIsAddDialogOpen(false);
+  };
+
+  const handleAddBrokerSuccess = () => {
+    setIsAddDialogOpen(false);
+    getAllBrokers();
+  };
+
+  const handleOpenDeleteDialog = (broker: interfaceBrokerAllDaum) => {
+    setBrokerToDelete(broker);
+  };
+
+  const handleCloseDeleteDialog = () => {
+    setBrokerToDelete(null);
+  };
+
+  const handleDeleteBrokerSuccess = () => {
+    setBrokerToDelete(null);
+    getAllBrokers();
   };
 
   useEffect(() => {
@@ -138,13 +169,7 @@ function Broker() {
         <AppButton
           variant="contained"
           className="dashboard-btn-primary"
-          onClick={() =>
-            toast.info(
-              t("dashboard_coming_soon_toast", {
-                feature: t("manage_broker_title"),
-              })
-            )
-          }
+          onClick={handleOpenAddDialog}
         >
           {t("manage_broker_add_button")}
         </AppButton>
@@ -227,9 +252,7 @@ function Broker() {
                           size="small"
                           className="dashboard-action-btn is-delete"
                           aria-label={`${t("manage_action_delete")} ${broker.name}`}
-                          onClick={() =>
-                            handleAction(t("manage_action_delete"), broker)
-                          }
+                          onClick={() => handleOpenDeleteDialog(broker)}
                         >
                           <DeleteIcon fontSize="small" />
                         </IconButton>
@@ -260,6 +283,19 @@ function Broker() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      <AddBrokerDialog
+        open={isAddDialogOpen}
+        onClose={handleCloseAddDialog}
+        onSuccess={handleAddBrokerSuccess}
+      />
+
+      <DeleteBrokerDialog
+        open={Boolean(brokerToDelete)}
+        broker={brokerToDelete}
+        onClose={handleCloseDeleteDialog}
+        onSuccess={handleDeleteBrokerSuccess}
+      />
     </div>
   );
 }
