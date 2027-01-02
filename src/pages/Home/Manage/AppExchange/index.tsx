@@ -14,7 +14,7 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import { AddExchangeDialog } from "../../../../component/core/AddExchangeDialog";
+// import { AddExchangeDialog } from "../../../../component/dialog/AddExchangeDialog";
 import { DeleteExchangeDialog } from "../../../../component/core/DeleteExchangeDialog";
 import { EditExchangeDialog } from "../../../../component/core/EditExchangeDialog";
 import { AppButton } from "../../../../component/core/AppButton";
@@ -28,6 +28,7 @@ import {
   ExchangeIcon,
   SearchIcon,
 } from "../../drawerIcons";
+import { AddExchangeDialog } from "../../../../component/Dialog/AddExchangeDialog";
 
 function AppExchange() {
   const { t } = useTranslation();

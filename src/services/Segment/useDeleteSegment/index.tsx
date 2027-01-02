@@ -49,6 +49,15 @@ export const useDeleteSegment = () => {
           },
         })
         .then((response) => {
+          if (response?.status === 204) {
+            setResult({
+              code: 204,
+              status: true,
+              error: null,
+            });
+            return;
+          }
+
           const responseData = response?.data as
             | InterfacePostSegment
             | undefined;

@@ -14,7 +14,8 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
-import { AddSegmentDialog } from "../../../../component/core/AddSegmentDialog";
+import { AddSegmentDialog } from "../../../../component/Dialog/AddSegmentDialog";
+import { DeleteSegmentDialog } from "../../../../component/Dialog/DeleteSegmentDialog";
 import { AppButton } from "../../../../component/core/AppButton";
 import { AppTextField } from "../../../../component/core/AppTextField";
 import { useGetAllSegment } from "../../../../services/Segment/useGetAllSegment";
@@ -38,6 +39,8 @@ function AppSegment() {
   } = useGetAllSegment();
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [segmentToDelete, setSegmentToDelete] =
+    useState<InterfaceFetchAllSegmentDatum | null>(null);
   const trimmedQuery = searchQuery.trim();
 
   useEffect(() => {
@@ -140,6 +143,19 @@ function AppSegment() {
 
   const handleAddSegmentSuccess = () => {
     setIsAddDialogOpen(false);
+    getAllSegment();
+  };
+
+  const handleOpenDeleteDialog = (segment: InterfaceFetchAllSegmentDatum) => {
+    setSegmentToDelete(segment);
+  };
+
+  const handleCloseDeleteDialog = () => {
+    setSegmentToDelete(null);
+  };
+
+  const handleDeleteSegmentSuccess = () => {
+    setSegmentToDelete(null);
     getAllSegment();
   };
 
@@ -263,9 +279,7 @@ function AppSegment() {
                           size="small"
                           className="dashboard-action-btn is-delete"
                           aria-label={`${t("manage_action_delete")} ${segment.name}`}
-                          onClick={() =>
-                            handleAction(t("manage_action_delete"), segment)
-                          }
+                          onClick={() => handleOpenDeleteDialog(segment)}
                         >
                           <DeleteIcon fontSize="small" />
                         </IconButton>
@@ -301,6 +315,13 @@ function AppSegment() {
         open={isAddDialogOpen}
         onClose={handleCloseAddDialog}
         onSuccess={handleAddSegmentSuccess}
+      />
+
+      <DeleteSegmentDialog
+        open={Boolean(segmentToDelete)}
+        segment={segmentToDelete}
+        onClose={handleCloseDeleteDialog}
+        onSuccess={handleDeleteSegmentSuccess}
       />
     </div>
   );

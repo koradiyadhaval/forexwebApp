@@ -229,6 +229,12 @@
   "manage_segment_submit_button": "Submit",
   "manage_segment_cancel_button": "Cancel",
   "manage_segment_created_toast": "{{name}} added successfully.",
+  "manage_segment_delete_title": "Delete Segment",
+  "manage_segment_delete_subtitle": "ID: {{id}}",
+  "manage_segment_delete_message": "Are you sure you want to delete \"{{name}}\"? This action cannot be undone.",
+  "manage_segment_delete_confirm_button": "Delete",
+  "manage_segment_delete_cancel_button": "Cancel",
+  "manage_segment_deleted_toast": "{{name}} deleted successfully.",
 
   "profile_eyebrow": "Account Details",
   "profile_title": "My Profile",
