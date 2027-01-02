@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { AddSegmentDialog } from "../../../../component/Dialog/AddSegmentDialog";
 import { DeleteSegmentDialog } from "../../../../component/Dialog/DeleteSegmentDialog";
+import { EditSegmentDialog } from "../../../../component/Dialog/EditSegmentDialog";
 import { AppButton } from "../../../../component/core/AppButton";
 import { AppTextField } from "../../../../component/core/AppTextField";
 import { useGetAllSegment } from "../../../../services/Segment/useGetAllSegment";
@@ -39,6 +40,8 @@ function AppSegment() {
   } = useGetAllSegment();
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editingSegment, setEditingSegment] =
+    useState<InterfaceFetchAllSegmentDatum | null>(null);
   const [segmentToDelete, setSegmentToDelete] =
     useState<InterfaceFetchAllSegmentDatum | null>(null);
   const trimmedQuery = searchQuery.trim();
@@ -146,6 +149,19 @@ function AppSegment() {
     getAllSegment();
   };
 
+  const handleOpenEditDialog = (segment: InterfaceFetchAllSegmentDatum) => {
+    setEditingSegment(segment);
+  };
+
+  const handleCloseEditDialog = () => {
+    setEditingSegment(null);
+  };
+
+  const handleEditSegmentSuccess = () => {
+    setEditingSegment(null);
+    getAllSegment();
+  };
+
   const handleOpenDeleteDialog = (segment: InterfaceFetchAllSegmentDatum) => {
     setSegmentToDelete(segment);
   };
@@ -157,17 +173,6 @@ function AppSegment() {
   const handleDeleteSegmentSuccess = () => {
     setSegmentToDelete(null);
     getAllSegment();
-  };
-
-  const handleAction = (
-    actionLabel: string,
-    segment: InterfaceFetchAllSegmentDatum
-  ) => {
-    toast.info(
-      t("dashboard_coming_soon_toast", {
-        feature: `${actionLabel} ${segment.name}`,
-      })
-    );
   };
 
   return (
@@ -267,9 +272,7 @@ function AppSegment() {
                           size="small"
                           className="dashboard-action-btn is-edit"
                           aria-label={`${t("manage_action_edit")} ${segment.name}`}
-                          onClick={() =>
-                            handleAction(t("manage_action_edit"), segment)
-                          }
+                          onClick={() => handleOpenEditDialog(segment)}
                         >
                           <EditIcon fontSize="small" />
                         </IconButton>
@@ -315,6 +318,13 @@ function AppSegment() {
         open={isAddDialogOpen}
         onClose={handleCloseAddDialog}
         onSuccess={handleAddSegmentSuccess}
+      />
+
+      <EditSegmentDialog
+        open={Boolean(editingSegment)}
+        segment={editingSegment}
+        onClose={handleCloseEditDialog}
+        onSuccess={handleEditSegmentSuccess}
       />
 
       <DeleteSegmentDialog

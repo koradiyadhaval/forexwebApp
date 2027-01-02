@@ -1,8 +1,7 @@
 import { useCallback, useState } from "react";
-import { GetAllExchangeUrl, GetAllSegmentUrl } from "../../../api/webEndpoint";
+import { GetAllSegmentUrl } from "../../../api/webEndpoint";
 import { X_API_KEY } from "../../../util/constant";
 import useAxiosAuth from "../../../hooks/useAxiosAuth";
-import type { interfacePostExchange } from "../../../types/response/exchange/interfacePostExchange";
 import type { InterfacePostSegment } from "../../../types/response/Segment/interfaceFetchAllSegment/interfacePostSegment";
 
  
@@ -66,7 +65,7 @@ export const useUpdateSegment = () => {
           setResult(null);
 
           const responseData = err?.response?.data as
-            | Partial<interfacePostExchange>
+            | Partial<InterfacePostSegment>
             | undefined;
 
           const messageError = normalizeError(responseData?.message);
