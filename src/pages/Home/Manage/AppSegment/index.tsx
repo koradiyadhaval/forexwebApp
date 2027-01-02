@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
+import { AddSegmentDialog } from "../../../../component/core/AddSegmentDialog";
 import { AppButton } from "../../../../component/core/AppButton";
 import { AppTextField } from "../../../../component/core/AppTextField";
 import { useGetAllSegment } from "../../../../services/Segment/useGetAllSegment";
@@ -36,6 +37,7 @@ function AppSegment() {
     setSegmentFetchAllError,
   } = useGetAllSegment();
   const [searchQuery, setSearchQuery] = useState("");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const trimmedQuery = searchQuery.trim();
 
   useEffect(() => {
@@ -128,6 +130,19 @@ function AppSegment() {
     getAllSegment();
   };
 
+  const handleOpenAddDialog = () => {
+    setIsAddDialogOpen(true);
+  };
+
+  const handleCloseAddDialog = () => {
+    setIsAddDialogOpen(false);
+  };
+
+  const handleAddSegmentSuccess = () => {
+    setIsAddDialogOpen(false);
+    getAllSegment();
+  };
+
   const handleAction = (
     actionLabel: string,
     segment: InterfaceFetchAllSegmentDatum
@@ -181,13 +196,7 @@ function AppSegment() {
         <AppButton
           variant="contained"
           className="dashboard-btn-primary"
-          onClick={() =>
-            toast.info(
-              t("dashboard_coming_soon_toast", {
-                feature: t("manage_segment_title"),
-              })
-            )
-          }
+          onClick={handleOpenAddDialog}
         >
           {t("manage_segment_add_button")}
         </AppButton>
@@ -287,6 +296,12 @@ function AppSegment() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      <AddSegmentDialog
+        open={isAddDialogOpen}
+        onClose={handleCloseAddDialog}
+        onSuccess={handleAddSegmentSuccess}
+      />
     </div>
   );
 }

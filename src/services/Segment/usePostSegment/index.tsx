@@ -3,11 +3,9 @@ import {   GetAllSegmentUrl } from "../../../api/webEndpoint";
 import { X_API_KEY } from "../../../util/constant";
 import useAxiosAuth from "../../../hooks/useAxiosAuth";
 import type { InterfacePostSegment } from "../../../types/response/Segment/interfaceFetchAllSegment/interfacePostSegment";
-import type { PostExchangePayload } from "../../Exchange/useDeleteExchange";
 
 export interface PostSegmentPayload {
   name: string;
-  country: number;
   active: boolean;
 }
 
@@ -37,15 +35,14 @@ export const usePostSegment = () => {
   const [loading, setLoading] = useState(false);
 
   const postSegment = useCallback(
-    ({ name, country, active }: PostSegmentPayload) => {
+    ({ name, active }: PostSegmentPayload) => {
       setLoading(true);
       setError(null);
       setResult(null);
 
-      const data: PostExchangePayload = {
+      const data: PostSegmentPayload = {
         name: name.trim(),
-        country:country,
-        active:active,
+        active,
       };
 
       api
