@@ -8,8 +8,8 @@ import {
 } from "../drawerIcons";
 import AppCountry from "./AppCountry";
 import Broker from "./Broker";
-import Exchange from "./Exchange";
-import Segment from "./Segment";
+import AppExchange from "./AppExchange";
+import AppSegment from "./AppSegment";
 
 export type ManageTabId = "country" | "broker" | "exchange" | "segment";
 
@@ -37,13 +37,13 @@ export const manageTabs: ManageTabConfig[] = [
     id: "exchange",
     labelKey: "manage_tab_exchange",
     icon: ExchangeIcon,
-    component: Exchange,
+    component: AppExchange,
   },
   {
     id: "segment",
     labelKey: "manage_tab_segment",
     icon: SegmentIcon,
-    component: Segment,
+    component: AppSegment,
   },
 ];
 

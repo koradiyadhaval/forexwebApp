@@ -1,6 +1,6 @@
-import type { TraderAccountError } from "../../../store/features/TraderAccount/userStoredata";
+// import type { TraderAccountError } from "../../../store/features/TraderAccount/userStoredata";
 
-export const getErrorMessages = (error: TraderAccountError) => {
+export const getErrorMessages = (error?:null| string|string[]) => {
   if (!error) {
     return [];
   }
@@ -22,4 +22,4 @@ export const getErrorMessages = (error: TraderAccountError) => {
   });
 };
 
-export const hasErrorValue = (error: TraderAccountError) => getErrorMessages(error).length > 0;
+export const hasErrorValue = (error?:null| string|string[]) => getErrorMessages(error).length > 0;

@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { AddExchangeDialog } from "../../../../component/core/AddExchangeDialog";
 import { DeleteExchangeDialog } from "../../../../component/core/DeleteExchangeDialog";
+import { EditExchangeDialog } from "../../../../component/core/EditExchangeDialog";
 import { AppButton } from "../../../../component/core/AppButton";
 import { AppTextField } from "../../../../component/core/AppTextField";
 import { useGetAllExchange } from "../../../../services/Exchange/useGetAllExchange";
@@ -26,10 +27,9 @@ import {
   EditIcon,
   ExchangeIcon,
   SearchIcon,
-  ViewIcon,
 } from "../../drawerIcons";
 
-function Exchange() {
+function AppExchange() {
   const { t } = useTranslation();
   const {
     getAlExchange,
@@ -40,6 +40,8 @@ function Exchange() {
   } = useGetAllExchange();
   const [searchQuery, setSearchQuery] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editingExchange, setEditingExchange] =
+    useState<interfaceGetAllExchangeDaum | null>(null);
   const [exchangeToDelete, setExchangeToDelete] =
     useState<interfaceGetAllExchangeDaum | null>(null);
   const trimmedQuery = searchQuery.trim();
@@ -149,6 +151,19 @@ function Exchange() {
     getAlExchange();
   };
 
+  const handleOpenEditDialog = (exchange: interfaceGetAllExchangeDaum) => {
+    setEditingExchange(exchange);
+  };
+
+  const handleCloseEditDialog = () => {
+    setEditingExchange(null);
+  };
+
+  const handleEditExchangeSuccess = () => {
+    setEditingExchange(null);
+    getAlExchange();
+  };
+
   const handleOpenDeleteDialog = (exchange: interfaceGetAllExchangeDaum) => {
     setExchangeToDelete(exchange);
   };
@@ -160,17 +175,6 @@ function Exchange() {
   const handleDeleteExchangeSuccess = () => {
     setExchangeToDelete(null);
     getAlExchange();
-  };
-
-  const handleAction = (
-    actionLabel: string,
-    exchange: interfaceGetAllExchangeDaum
-  ) => {
-    toast.info(
-      t("dashboard_coming_soon_toast", {
-        feature: `${actionLabel} ${exchange.name}`,
-      })
-    );
   };
 
   return (
@@ -270,26 +274,12 @@ function Exchange() {
                   </TableCell>
                   <TableCell align="right">
                     <div className="dashboard-table-actions">
-                      <Tooltip title={t("manage_action_view")}>
-                        <IconButton
-                          size="small"
-                          className="dashboard-action-btn is-view"
-                          aria-label={`${t("manage_action_view")} ${exchange.name}`}
-                          onClick={() =>
-                            handleAction(t("manage_action_view"), exchange)
-                          }
-                        >
-                          <ViewIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
                       <Tooltip title={t("manage_action_edit")}>
                         <IconButton
                           size="small"
                           className="dashboard-action-btn is-edit"
                           aria-label={`${t("manage_action_edit")} ${exchange.name}`}
-                          onClick={() =>
-                            handleAction(t("manage_action_edit"), exchange)
-                          }
+                          onClick={() => handleOpenEditDialog(exchange)}
                         >
                           <EditIcon fontSize="small" />
                         </IconButton>
@@ -337,6 +327,13 @@ function Exchange() {
         onSuccess={handleAddExchangeSuccess}
       />
 
+      <EditExchangeDialog
+        open={Boolean(editingExchange)}
+        exchange={editingExchange}
+        onClose={handleCloseEditDialog}
+        onSuccess={handleEditExchangeSuccess}
+      />
+
       <DeleteExchangeDialog
         open={Boolean(exchangeToDelete)}
         exchange={exchangeToDelete}
@@ -347,4 +344,4 @@ function Exchange() {
   );
 }
 
-export default Exchange;
+export default AppExchange;
